@@ -50,7 +50,8 @@ platform :ios do
       api_key: api_key,
       skip_waiting_for_build_processing: false,
       distribute_external: true,
-      groups: ["Harici Test"]
+      groups: ["Harici Test"],
+      changelog: "Gorev silme ozelligi ve dinamik ornek plan dil destegi eklendi."
     )
   end
 end
