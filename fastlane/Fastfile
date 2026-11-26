@@ -45,10 +45,12 @@ platform :ios do
       output_name: "EvDuzeni.ipa"
     )
 
-    # 4. Upload to TestFlight
+    # 4. Upload to TestFlight and distribute automatically
     upload_to_testflight(
       api_key: api_key,
-      skip_waiting_for_build_processing: true
+      skip_waiting_for_build_processing: false,
+      distribute_external: true,
+      groups: ["Harici Test"]
     )
   end
 end
