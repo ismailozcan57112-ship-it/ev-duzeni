@@ -25,17 +25,33 @@ final class LanguageManager: ObservableObject {
     }
     
     private func loadBundle() {
-        if currentLanguage.isEmpty {
-            bundle = .main
-            return
-        }
-        
-        let path = Bundle.main.path(forResource: currentLanguage, ofType: "lproj")
+        let code = effectiveLanguageCode
+        let path = Bundle.main.path(forResource: code, ofType: "lproj")
         if let path = path, let customBundle = Bundle(path: path) {
             bundle = customBundle
         } else {
             bundle = .main
         }
+    }
+    
+    var effectiveLanguageCode: String {
+        if !currentLanguage.isEmpty {
+            return currentLanguage
+        }
+        let preferred = Locale.preferredLanguages
+        for pref in preferred {
+            if Bundle.main.path(forResource: pref, ofType: "lproj") != nil {
+                return pref
+            }
+            let prefix = pref.split(separator: "-").first.map(String.init) ?? pref
+            if Bundle.main.path(forResource: prefix, ofType: "lproj") != nil {
+                return prefix
+            }
+            if pref.starts(with: "zh-Hans") || pref == "zh-CN" { return "zh-Hans" }
+            if pref.starts(with: "zh-Hant") || pref == "zh-TW" || pref == "zh-HK" { return "zh-Hant" }
+            if pref.starts(with: "pt") { return "pt-PT" }
+        }
+        return "en"
     }
     
     func localizedString(_ key: String) -> String {

@@ -17,7 +17,7 @@ struct TaskCardView: View {
             .buttonStyle(.plain)
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(task.title)
+                Text(task.displayTitle)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundColor(isCompleted ? AppColors.slateMuted : AppColors.forestInk)
                     .strikethrough(isCompleted, color: AppColors.slateMuted)

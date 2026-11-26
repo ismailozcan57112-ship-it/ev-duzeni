@@ -38,6 +38,18 @@ struct TodayView: View {
                                         onToggle: { viewModel.toggleTaskComplete(task) },
                                         onTap: { editingTask = task }
                                     )
+                                    .contextMenu {
+                                        Button {
+                                            editingTask = task
+                                        } label: {
+                                            Label(loc("dialog_edit_task"), systemImage: "pencil")
+                                        }
+                                        Button(role: .destructive) {
+                                            viewModel.deleteTask(id: task.id)
+                                        } label: {
+                                            Label(loc("btn_delete"), systemImage: "trash")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -60,6 +72,18 @@ struct TodayView: View {
                                         onToggle: { viewModel.toggleTaskComplete(task) },
                                         onTap: { editingTask = task }
                                     )
+                                    .contextMenu {
+                                        Button {
+                                            editingTask = task
+                                        } label: {
+                                            Label(loc("dialog_edit_task"), systemImage: "pencil")
+                                        }
+                                        Button(role: .destructive) {
+                                            viewModel.deleteTask(id: task.id)
+                                        } label: {
+                                            Label(loc("btn_delete"), systemImage: "trash")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -79,6 +103,18 @@ struct TodayView: View {
                                         onToggle: { viewModel.toggleTaskComplete(task) },
                                         onTap: { editingTask = task }
                                     )
+                                    .contextMenu {
+                                        Button {
+                                            editingTask = task
+                                        } label: {
+                                            Label(loc("dialog_edit_task"), systemImage: "pencil")
+                                        }
+                                        Button(role: .destructive) {
+                                            viewModel.deleteTask(id: task.id)
+                                        } label: {
+                                            Label(loc("btn_delete"), systemImage: "trash")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -107,9 +143,16 @@ struct TodayView: View {
                 }
             }
             .sheet(item: $editingTask) { task in
-                AddEditTaskSheet(rooms: viewModel.rooms, taskToEdit: task) { rId, title, interval in
-                    viewModel.updateTask(id: task.id, roomId: rId, title: title, intervalDays: interval)
-                }
+                AddEditTaskSheet(
+                    rooms: viewModel.rooms,
+                    taskToEdit: task,
+                    onSave: { rId, title, interval in
+                        viewModel.updateTask(id: task.id, roomId: rId, title: title, intervalDays: interval)
+                    },
+                    onDelete: {
+                        viewModel.deleteTask(id: task.id)
+                    }
+                )
             }
         }
     }

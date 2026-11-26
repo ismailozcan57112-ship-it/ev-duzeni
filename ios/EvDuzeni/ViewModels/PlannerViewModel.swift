@@ -26,6 +26,23 @@ final class PlannerViewModel: ObservableObject {
         self.tasks = dataManager.loadTasks()
         self.preferences = dataManager.loadPreferences()
         languageManager.setLanguage(self.preferences.appLanguage)
+        
+        var changed = false
+        for i in 0..<rooms.count {
+            if rooms[i].nameKey == nil, let key = SampleContentHelper.findRoomKey(for: rooms[i].name) {
+                rooms[i].nameKey = key
+                changed = true
+            }
+        }
+        for i in 0..<tasks.count {
+            if tasks[i].titleKey == nil, let key = SampleContentHelper.findTaskKey(for: tasks[i].title) {
+                tasks[i].titleKey = key
+                changed = true
+            }
+        }
+        if changed {
+            persist()
+        }
     }
     
     private func persist() {
@@ -57,7 +74,7 @@ final class PlannerViewModel: ObservableObject {
     }
     
     func roomName(for id: UUID) -> String {
-        rooms.first(where: { $0.id == id })?.name ?? ""
+        rooms.first(where: { $0.id == id })?.displayName ?? ""
     }
     
     // MARK: - Actions
@@ -97,7 +114,11 @@ final class PlannerViewModel: ObservableObject {
     
     func updateRoom(id: UUID, name: String) {
         guard let index = rooms.firstIndex(where: { $0.id == id }) else { return }
-        rooms[index].name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        rooms[index].name = trimmed
+        if trimmed != rooms[index].displayName {
+            rooms[index].nameKey = nil
+        }
         persist()
     }
     
@@ -124,8 +145,12 @@ final class PlannerViewModel: ObservableObject {
     
     func updateTask(id: UUID, roomId: UUID, title: String, intervalDays: Int) {
         guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         tasks[index].roomId = roomId
-        tasks[index].title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed != tasks[index].displayTitle {
+            tasks[index].titleKey = nil
+        }
+        tasks[index].title = trimmed
         tasks[index].intervalDays = max(1, intervalDays)
         persist()
     }
@@ -176,6 +201,20 @@ final class PlannerViewModel: ObservableObject {
         preferences.appLanguage = code
         persist()
         languageManager.setLanguage(code)
+        
+        for i in 0..<rooms.count {
+            if let key = rooms[i].nameKey ?? SampleContentHelper.findRoomKey(for: rooms[i].name) {
+                rooms[i].nameKey = key
+                rooms[i].name = loc(key)
+            }
+        }
+        for i in 0..<tasks.count {
+            if let key = tasks[i].titleKey ?? SampleContentHelper.findTaskKey(for: tasks[i].title) {
+                tasks[i].titleKey = key
+                tasks[i].title = loc(key)
+            }
+        }
+        persist()
         objectWillChange.send()
     }
     
@@ -192,22 +231,22 @@ final class PlannerViewModel: ObservableObject {
     }
     
     func setupSamplePlan() {
-        let rKitchen = Room(name: loc("room_kitchen"), sortOrder: 0)
-        let rLiving = Room(name: loc("room_living"), sortOrder: 1)
-        let rBathroom = Room(name: loc("room_bathroom"), sortOrder: 2)
-        let rBedroom = Room(name: loc("room_bedroom"), sortOrder: 3)
+        let rKitchen = Room(name: loc("room_kitchen"), nameKey: "room_kitchen", sortOrder: 0)
+        let rLiving = Room(name: loc("room_living"), nameKey: "room_living", sortOrder: 1)
+        let rBathroom = Room(name: loc("room_bathroom"), nameKey: "room_bathroom", sortOrder: 2)
+        let rBedroom = Room(name: loc("room_bedroom"), nameKey: "room_bedroom", sortOrder: 3)
         
         rooms = [rKitchen, rLiving, rBathroom, rBedroom]
         
         tasks = [
-            ChoreTask(roomId: rKitchen.id, title: loc("task_wipe_counters"), intervalDays: 1, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rKitchen.id, title: loc("task_take_trash"), intervalDays: 2, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rLiving.id, title: loc("task_vacuum_living"), intervalDays: 3, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rLiving.id, title: loc("task_dust_surfaces"), intervalDays: 7, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rBathroom.id, title: loc("task_clean_sink"), intervalDays: 3, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rBathroom.id, title: loc("task_mop_bathroom"), intervalDays: 7, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rBedroom.id, title: loc("task_change_sheets"), intervalDays: 7, dueDayEpoch: todayEpoch),
-            ChoreTask(roomId: rBedroom.id, title: loc("task_ventilate"), intervalDays: 1, dueDayEpoch: todayEpoch)
+            ChoreTask(roomId: rKitchen.id, title: loc("task_wipe_counters"), titleKey: "task_wipe_counters", intervalDays: 1, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rKitchen.id, title: loc("task_take_trash"), titleKey: "task_take_trash", intervalDays: 2, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rLiving.id, title: loc("task_vacuum_living"), titleKey: "task_vacuum_living", intervalDays: 3, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rLiving.id, title: loc("task_dust_surfaces"), titleKey: "task_dust_surfaces", intervalDays: 7, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rBathroom.id, title: loc("task_clean_sink"), titleKey: "task_clean_sink", intervalDays: 3, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rBathroom.id, title: loc("task_mop_bathroom"), titleKey: "task_mop_bathroom", intervalDays: 7, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rBedroom.id, title: loc("task_change_sheets"), titleKey: "task_change_sheets", intervalDays: 7, dueDayEpoch: todayEpoch),
+            ChoreTask(roomId: rBedroom.id, title: loc("task_ventilate"), titleKey: "task_ventilate", intervalDays: 1, dueDayEpoch: todayEpoch)
         ]
         
         preferences.onboardingDone = true

@@ -4,8 +4,10 @@ struct AddEditRoomSheet: View {
     @Environment(\.dismiss) private var dismiss
     var roomToEdit: Room? = nil
     var onSave: (String) -> Void
+    var onDelete: (() -> Void)? = nil
     
     @State private var name: String = ""
+    @State private var showingDeleteAlert = false
     
     var body: some View {
         NavigationStack {
@@ -14,6 +16,22 @@ struct AddEditRoomSheet: View {
                     TextField(loc("room_name_hint"), text: $name)
                 } header: {
                     Text(roomToEdit == nil ? loc("dialog_add_room") : loc("dialog_edit_room"))
+                }
+                
+                if roomToEdit != nil {
+                    Section {
+                        Button(role: .destructive) {
+                            showingDeleteAlert = true
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Image(systemName: "trash")
+                                Text(loc("btn_delete"))
+                                Spacer()
+                            }
+                            .foregroundColor(AppColors.terracottaOrange)
+                        }
+                    }
                 }
             }
             .navigationTitle(roomToEdit == nil ? loc("dialog_add_room") : loc("dialog_edit_room"))
@@ -30,9 +48,18 @@ struct AddEditRoomSheet: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+            .alert(loc("confirm_delete_title"), isPresented: $showingDeleteAlert) {
+                Button(loc("btn_cancel"), role: .cancel) {}
+                Button(loc("btn_delete"), role: .destructive) {
+                    onDelete?()
+                    dismiss()
+                }
+            } message: {
+                Text(loc("confirm_delete_room_desc"))
+            }
             .onAppear {
                 if let r = roomToEdit {
-                    name = r.name
+                    name = r.displayName
                 }
             }
         }
@@ -45,24 +72,26 @@ struct AddEditTaskSheet: View {
     var taskToEdit: ChoreTask? = nil
     var initialRoomId: UUID? = nil
     var onSave: (UUID, String, Int) -> Void
+    var onDelete: (() -> Void)? = nil
     
     @State private var title: String = ""
     @State private var selectedRoomId: UUID = UUID()
     @State private var intervalDays: Int = 1
     @State private var customDaysText: String = "1"
+    @State private var showingDeleteAlert = false
     
     private let intervals = [1, 2, 3, 7, 14, 30]
     
     var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text(loc("dialog_add_task"))) {
+                Section(header: Text(taskToEdit == nil ? loc("dialog_add_task") : loc("dialog_edit_task"))) {
                     TextField(loc("task_title_hint"), text: $title)
                     
                     if !rooms.isEmpty {
                         Picker(loc("select_room"), selection: $selectedRoomId) {
                             ForEach(rooms) { r in
-                                Text(r.name).tag(r.id)
+                                Text(r.displayName).tag(r.id)
                             }
                         }
                     }
@@ -98,6 +127,22 @@ struct AddEditTaskSheet: View {
                             }
                     }
                 }
+                
+                if taskToEdit != nil {
+                    Section {
+                        Button(role: .destructive) {
+                            showingDeleteAlert = true
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Image(systemName: "trash")
+                                Text(loc("btn_delete"))
+                                Spacer()
+                            }
+                            .foregroundColor(AppColors.terracottaOrange)
+                        }
+                    }
+                }
             }
             .navigationTitle(taskToEdit == nil ? loc("dialog_add_task") : loc("dialog_edit_task"))
             .navigationBarTitleDisplayMode(.inline)
@@ -113,9 +158,18 @@ struct AddEditTaskSheet: View {
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || rooms.isEmpty)
                 }
             }
+            .alert(loc("confirm_delete_title"), isPresented: $showingDeleteAlert) {
+                Button(loc("btn_cancel"), role: .cancel) {}
+                Button(loc("btn_delete"), role: .destructive) {
+                    onDelete?()
+                    dismiss()
+                }
+            } message: {
+                Text(loc("confirm_delete_task_desc"))
+            }
             .onAppear {
                 if let t = taskToEdit {
-                    title = t.title
+                    title = t.displayTitle
                     selectedRoomId = t.roomId
                     intervalDays = t.intervalDays
                     customDaysText = "\(t.intervalDays)"

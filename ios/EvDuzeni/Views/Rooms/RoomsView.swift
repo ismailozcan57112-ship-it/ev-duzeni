@@ -4,8 +4,6 @@ struct RoomsView: View {
     @ObservedObject var viewModel: PlannerViewModel
     @State private var showingAddRoom = false
     @State private var editingRoom: Room? = nil
-    @State private var selectedRoomForTasks: Room? = nil
-    @State private var showingAddTask = false
     
     var body: some View {
         NavigationStack {
@@ -25,7 +23,7 @@ struct RoomsView: View {
                         
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(room.name)
+                                Text(room.displayName)
                                     .font(.system(size: 17, weight: .semibold))
                                     .foregroundColor(AppColors.forestInk)
                                 
@@ -95,9 +93,15 @@ struct RoomsView: View {
                 }
             }
             .sheet(item: $editingRoom) { room in
-                AddEditRoomSheet(roomToEdit: room) { newName in
-                    viewModel.updateRoom(id: room.id, name: newName)
-                }
+                AddEditRoomSheet(
+                    roomToEdit: room,
+                    onSave: { newName in
+                        viewModel.updateRoom(id: room.id, name: newName)
+                    },
+                    onDelete: {
+                        viewModel.deleteRoom(id: room.id)
+                    }
+                )
             }
         }
     }

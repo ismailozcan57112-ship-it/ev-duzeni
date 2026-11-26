@@ -43,7 +43,7 @@ struct PlanView: View {
                             let roomTasks = viewModel.tasksForRoom(room.id)
                             if !roomTasks.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text(room.name)
+                                    Text(room.displayName)
                                         .font(.system(size: 17, weight: .bold))
                                         .foregroundColor(AppColors.forestInk)
                                         .padding(.horizontal, 16)
@@ -58,6 +58,18 @@ struct PlanView: View {
                                             onTap: { editingTask = task }
                                         )
                                         .padding(.horizontal, 16)
+                                        .contextMenu {
+                                            Button {
+                                                editingTask = task
+                                            } label: {
+                                                Label(loc("dialog_edit_task"), systemImage: "pencil")
+                                            }
+                                            Button(role: .destructive) {
+                                                viewModel.deleteTask(id: task.id)
+                                            } label: {
+                                                Label(loc("btn_delete"), systemImage: "trash")
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -83,9 +95,16 @@ struct PlanView: View {
                 }
             }
             .sheet(item: $editingTask) { task in
-                AddEditTaskSheet(rooms: viewModel.rooms, taskToEdit: task) { rId, title, interval in
-                    viewModel.updateTask(id: task.id, roomId: rId, title: title, intervalDays: interval)
-                }
+                AddEditTaskSheet(
+                    rooms: viewModel.rooms,
+                    taskToEdit: task,
+                    onSave: { rId, title, interval in
+                        viewModel.updateTask(id: task.id, roomId: rId, title: title, intervalDays: interval)
+                    },
+                    onDelete: {
+                        viewModel.deleteTask(id: task.id)
+                    }
+                )
             }
         }
     }
