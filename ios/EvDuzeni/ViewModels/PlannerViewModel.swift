@@ -166,11 +166,6 @@ final class PlannerViewModel: ObservableObject {
         persist()
     }
     
-    func setPromoDialogShown(_ shown: Bool) {
-        preferences.promoDialogShown = shown
-        persist()
-    }
-    
     func setNotificationsEnabled(_ enabled: Bool) {
         preferences.notificationsEnabled = enabled
         persist()

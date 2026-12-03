@@ -67,9 +67,7 @@ struct OnboardingView: View {
                     }
                 } else {
                     Button(action: {
-                        NotificationManager.shared.requestPermission { _ in
-                            viewModel.setNotificationsEnabled(true)
-                        }
+                        viewModel.setNotificationsEnabled(true)
                     }) {
                         Text(loc("btn_enable_notifications"))
                             .font(.system(size: 16, weight: .semibold))

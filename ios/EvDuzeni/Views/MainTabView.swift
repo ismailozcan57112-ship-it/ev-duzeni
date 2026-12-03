@@ -3,7 +3,6 @@ import SwiftUI
 struct MainTabView: View {
     @ObservedObject var viewModel: PlannerViewModel
     @State private var selectedTab = 0
-    @State private var showPromoDialog = false
     
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -32,14 +31,5 @@ struct MainTabView: View {
                 .tag(3)
         }
         .tint(AppColors.sageGreen)
-        .onAppear {
-            if viewModel.preferences.onboardingDone && !viewModel.preferences.promoDialogShown {
-                showPromoDialog = true
-                viewModel.setPromoDialogShown(true)
-            }
-        }
-        .sheet(isPresented: $showPromoDialog) {
-            PromotionalNoticeSheet()
-        }
     }
 }

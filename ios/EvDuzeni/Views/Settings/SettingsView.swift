@@ -2,8 +2,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var viewModel: PlannerViewModel
-    @State private var showingPromo = false
-    @State private var showingLanguagePicker = false
     @State private var shareSheetText: String? = nil
     @State private var importAlert = false
     @State private var importInputText = ""
@@ -37,29 +35,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                // Promotional Banner
-                Section {
-                    Button(action: { showingPromo = true }) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "sparkles")
-                                .font(.system(size: 22))
-                                .foregroundColor(AppColors.terracottaOrange)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(loc("promo_settings_card_title"))
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(AppColors.forestInk)
-                                Text(loc("promo_settings_card_desc"))
-                                    .font(.system(size: 13))
-                                    .foregroundColor(AppColors.slateMuted)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14))
-                                .foregroundColor(AppColors.slateMuted)
-                        }
-                    }
-                }
-                
                 // Notifications Section
                 Section(header: Text(loc("reminder_section_title")), footer: Text(loc("reminder_section_desc"))) {
                     Toggle(isOn: Binding(
@@ -116,7 +91,7 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.0.0 (iOS Release)")
+                        Text("1.0.0")
                             .foregroundColor(AppColors.slateMuted)
                     }
                     
@@ -130,9 +105,6 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle(loc("settings_title"))
-            .sheet(isPresented: $showingPromo) {
-                PromotionalNoticeSheet()
-            }
             .sheet(isPresented: Binding(
                 get: { shareSheetText != nil },
                 set: { if !$0 { shareSheetText = nil } }
@@ -141,13 +113,13 @@ struct SettingsView: View {
                     ActivityView(activityItems: [text])
                 }
             }
-            .alert("Import Backup JSON", isPresented: $importAlert) {
-                TextField("Paste JSON here", text: $importInputText)
-                Button("Import") {
+            .alert(loc("btn_import_backup"), isPresented: $importAlert) {
+                TextField("JSON", text: $importInputText)
+                Button(loc("btn_save")) {
                     _ = viewModel.importBackup(importInputText)
                     importInputText = ""
                 }
-                Button("Cancel", role: .cancel) { importInputText = "" }
+                Button(loc("btn_cancel"), role: .cancel) { importInputText = "" }
             }
         }
     }

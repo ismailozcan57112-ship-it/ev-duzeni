@@ -33,8 +33,6 @@ struct AppPreferences: Codable, Equatable {
     var notificationsEnabled: Bool = false
     var reminderHour: Int = 9
     var reminderMinute: Int = 0
-    var promoDialogShown: Bool = false
-    var hasProLifetime: Bool = true
     var appLanguage: String = ""
 }
 
