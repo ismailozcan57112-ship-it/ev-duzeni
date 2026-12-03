@@ -10,7 +10,7 @@ on:
 jobs:
   build-and-deploy:
     name: Build & Upload to TestFlight
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
 
     steps:
